@@ -6,10 +6,13 @@ inserting single lightweight objects built from bundled part definitions.
 
 ## Browser features
 
-ArchPlus ships a starter catalogue of 36 parametric parts across Kitchen,
-Dining Room, Bedroom, Living Room, Bathroom and Office, alongside the faceted
-vocabulary (`archplus/tools/partslib/library/facets.json`) and the
-browser/placement machinery. The shipped parts are floor- or wall-hosted (the
+ArchPlus ships a starter catalogue of 36 parametric furniture parts across
+Kitchen, Dining Room, Bedroom, Living Room, Bathroom and Office, plus one
+dummy part — a plain cube under `basic/dummy-cube` that declares no facet at
+all, so it appears under `All` and in the `(unclassified)` room chip instead
+of among a real room's parts — alongside the faceted vocabulary
+(`archplus/tools/partslib/library/facets.json`) and the browser/placement
+machinery. The shipped parts are floor- or wall-hosted (the
 placement machinery also supports ceiling and free hosts, currently unused by
 the catalogue), so wall cabinets, mirrors and curtains position against a
 wall the way a door does.
@@ -77,7 +80,7 @@ part → **Reload from library** to refresh it from its manifest.
 ## Adding parts to the library
 
 A part is a folder under `archplus/tools/partslib/library/<family>/<part>/`
-containing a `part.json` manifest — e.g. all 36 shipped parts currently live
+containing a `part.json` manifest — e.g. all 37 shipped parts currently live
 under one family, `basic/`. Unlike the old category folders this replaced,
 the family level is not cosmetic: a family can hold a `_shared.py` with
 massing reused by several of its parts (see 2b), and a part's id is derived
@@ -110,7 +113,7 @@ covers — e.g. `library/ikea/malm/collection.json` governs every part under
 | `description` | Optional. Shown as the family line's tooltip. |
 
 An absent `label` — `library/basic/`'s actual state — means no family line
-at all, not a placeholder: badging all 36 generic parts with an identical
+at all, not a placeholder: badging all 37 generic parts with an identical
 "Basic" would repeat the low-information line the card used to show instead
 (a monospaced row of parameter labels). When more than one `collection.json`
 could apply to a part, **the nearest ancestor wins** — a
@@ -267,7 +270,7 @@ to know anything about a file's internal quirks.
 
 Two honest caveats. Reading a shape this way discards per-solid colours and
 product names from a STEP assembly — set one material on the part instead.
-And **nothing in the shipped library uses this path yet**: all 36 parts are
+And **nothing in the shipped library uses this path yet**: all 37 parts are
 builders, so this route is exercised by the test suite but not by real
 content. Expect to be the first to shake it out.
 

@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "name": "Dummy cube",
+  "description": "A plain cube. A dummy part to check scale, placement heights and hosting against, with no furniture massing of its own.",
+  "keywords": [
+    "dummy",
+    "cube",
+    "block",
+    "box",
+    "reference",
+    "placeholder",
+    "test",
+    "parametric"
+  ],
+  "facets": {},
+  "params": {
+    "Width": {
+      "type": "Length",
+      "default": 1000},
+    "Depth": {
+      "type": "Length",
+      "default": 1000},
+    "Height": {
+      "type": "Length",
+      "default": 1000}
+  },
+  "placement": {
+    "host": "floor",
+    "offset": 0
+  },
+  "geometry": {}
+}
