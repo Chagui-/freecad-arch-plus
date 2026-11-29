@@ -52,14 +52,19 @@ Double-click a stairs object to edit it.
   a glazed window in it. The window's width, height and sill height are set in
   the panel's **Window** group, which appears with that style; it is centred
   across the leaf and clamped to leave the leaf's frame around it.
-- **Knobs** — every leaf gets one, on its free edge (opposite the hinge) at the
-  height set in the panel's **Hardware** group. The knob swings — or slides —
-  with its leaf, and grips it from both faces. A door with no leaf (Opening
-  only) has none.
-- **Frame, leaf and knob colours** — the three are shaded apart by default: a
-  light grey frame, a mid-grey leaf, and a near-black knob. Setting a Material
-  on the door still wins (Arch's material colouring).
+- **Knobs and handles** — a swing leaf gets a round knob, a sliding leaf a
+  vertical pull handle; both sit on the free edge (opposite the hinge, or
+  opposite the leaf's travel) at the height set in the panel's **Hardware**
+  group. The handle grips the leaf from both faces and stays on the solid
+  stile of a glazed leaf. Hardware travels with its leaf. A door with no leaf
+  (Opening only) has none.
+- **Frame, leaf and hardware colours** — the three are shaded apart by
+  default: a light grey frame, a mid-grey leaf, and near-black hardware.
+  Setting a Material on the door still wins (Arch's material colouring).
 - **Swing controls** — hinge side and opening direction for hinged doors.
+- **Sliding direction** — a single sliding leaf travels Left or Right; the
+  handle goes on the opposite, free edge. Double sliding leaves always part
+  outward to their jambs, with both handles at the meeting edges.
 - **Opening animation** — a 0–100 % slider: swing leaves rotate about the
   hinge, sliding leaves slide aside.
 - **Panel position** — place the leaf Centered (default), flush Front, or flush
@@ -172,7 +177,10 @@ right-click → **Reposition (pick point)** to move it with the mouse.
   opening's `Hosts`, and an opening that spans two segments is cut from both.
   They are cut in a fixed order (the `Subtractions` list, then any
   `Hosts`-discovered ones by name), because each cut renumbers the built
-  shape's sub-elements.
+  shape's sub-elements. Each segment also carries every hosted opening in its
+  own `Subtractions`: that is the dependency mirror which re-runs the segment
+  when an opening moves, not a second hosting, so the tree shows each opening
+  once — under the wall it is hosted on.
 - **Build order follows the sketch, not the edge names** — a segment
   extrudes its claimed edges in the sketch's own geometry order (`Edge2`
   before `Edge10`, never the other way round from a plain string sort), and
@@ -189,7 +197,42 @@ right-click → **Reposition (pick point)** to move it with the mouse.
   type (the root/segment distinction lives in an internal flag), so the stock
   fuse paths (`FuseArch` on a Draft Shape2DView / *Section View*, `JoinArch`
   on a TechDraw View) group a wall's segments by material and fuse them into
-  one solid, exactly as they do for Arch walls.
+  one solid, exactly as they do for Arch walls. A wall that must fuse with
+  nothing but itself uses the root's `Fuse` flag instead (next bullet):
+  *Fuse Arch* fuses walls and structures together, per material, and this
+  add-on's walls carry no material to separate them by.
+- **A fused body on the root (`Fuse`)** — the segments stay the things that
+  build and that a 3D pick resolves to; ticking **Fuse segments** in the wall
+  panel's **Body & drawings** box (the root's `Fuse` property) also gives
+  the *root* their finished geometry (openings already cut) as one fused
+  solid. A section plane listing the **root** instead of its segments then
+  draws one body per wall — seam-free at every junction inside that wall —
+  with the view's *Fuse Arch* left off, so columns, slabs and every other
+  `Structure` are drawn as the separate bodies they are. List the root *or*
+  its segments in a plane, never both: both carries the same geometry twice.
+  The 3D view keeps the segments: while the flag is on the root is drawn as a
+  fully transparent, edge-free surface, so the wall shows once and the faces
+  you pick, highlight and dimension stay the ones on the segments (the body is
+  still there — set the root's Transparency back to 0 to look at it).
+  The body is rebuilt from the segments on every recompute (one boolean per
+  wall: 150–230 ms measured on a 36 m³ two-segment wall), and it is what
+  FreeCAD's own fuse paths — *Part Fuse*, BIM's **Union**, exports, other
+  workbenches — read when they take the wall as one object, hidden or not:
+  a shape-less root answers `Part.getShape` with nothing whenever it is
+  hidden, because FreeCAD compounds only a group's *visible* children.
+- **Sub-element names on walls (`element map`)** — each built run carries a
+  `Tag` (its lowest claimed sketch edge index), so FreeCAD's booleans name the
+  segment's faces, edges and vertices after the runs they came from
+  (`Face6;:M;CUT;:H65:8,F`) and keep that element map on the shape. A
+  reference *stored by mapped name* — what a 3D dimension, a boolean or
+  another workbench's feature keeps when it points at a wall face — therefore
+  resolves to the same face after a rebuild that keeps the runs' structure,
+  including a width or height change. Edit the claims themselves (add, split
+  or move a run) and the names no longer match: the reference then *fails*
+  with an invalid-name error instead of silently measuring whatever face now
+  carries that index. The tagging is free (2 ms on a two-segment wall) and
+  changes no geometry: same volume, faces, edges and every face area as an
+  untagged build.
 - **Split / move segment** — the **Split / move segment…** entry lives in
   the **ArchPlus** toolbar, behind the drop arrow of the grouped **Walls**
   button (there is no tree or 3D context-menu entry), greyed out until a
@@ -268,26 +311,29 @@ existing segment to move the faces' runs into.
 **Convert section view** (BIM workbench, ArchPlus menu) replaces a Draft
 `Shape2DView` with an ArchPlus one. The difference is what it draws for
 placed library parts: instead of projecting their solids, it draws each
-part's cached plan outline — the outer boundary of the part's own plan
-projection, computed once and reused until the part rebuilds or is moved. A
-furnished plan's drawings shrink by about a third and the section views
-rebuild in a fraction of the time, because the parts are most of what they
-project.
+part's cached **plan drawing**, computed once and reused until the part
+rebuilds or is moved. The drawing is the part's own visible plan projection,
+so the view looks the same as it did when the parts were projected as solids —
+a bed draws its mattress and pillows, a wardrobe its door seams, not a
+rectangle. What the substitution saves is the part's cut, its place in the
+hidden-line pass, and the projection itself.
 
-The outline is the part's **filled footprint**: a boundary nested inside it
-(a smaller block on top of a bigger one, a hole through a part) is not drawn.
-Keeping those inner loops was measured to draw roughly three times the
-footprint (the king bed: 48 edges against 16), which gives back much of the
-saving.
+Measured over the library (36 part types, edges a view has to draw): the
+solids contribute 985, the cached drawings 887, and every line the solids draw
+the drawings draw too. Some boundary edges come back split into pieces, which
+the drawing does not show. So the substitution is drawing-preserving, and the
+saving is the parts' booleans and per-view hidden-line work, not a third of
+the drawing — that was the previous, footprint-only behaviour, which drew
+furniture as boxes.
 
-The outline is used only where the drawing cannot mean something else: the
-view must be a plan cut, the part must not be rotated off plan, and the part
-must lie wholly inside the band the cut keeps — below the section plane, and
-above the floor a non-zero Depth cuts at (the plane's z minus its Depth). A
-part the plane cuts through shows a section, one wholly above it the cut
-removes altogether, and one under that floor is cut away too. Otherwise that
-part is drawn as its solid, exactly as before. Turning **PartOutlines** off
-on the view draws every part as its solid.
+The drawing is used only where it cannot mean something else: the view must be
+a plan cut, the part must not be rotated off plan, and the part must lie
+wholly inside the band the cut keeps — below the section plane, and above the
+floor a non-zero Depth cuts at (the plane's z minus its Depth). A part the
+plane cuts through shows a section, one wholly above it the cut removes
+altogether, and one under that floor is cut away too: those draw their solids,
+as before. Turning **PartOutlines** off on the view draws every part as its
+solid.
 
 Converting a view **renumbers it**, so the TechDraw dimensions measuring that
 view need re-picking once — convert one view, compare it, then convert the
