@@ -9,8 +9,9 @@ loads and exposes a callable `build()`, every declared parameter and
 placement host is valid, every facet icon exists on disk) — everything below
 is what that suite cannot see.
 
-The library ships 36 parametric parts across six rooms (Kitchen, Dining
-Room, Bedroom, Living Room, Bathroom, Office). All 36 ship a committed
+The library ships 36 parametric furniture parts across six rooms (Kitchen,
+Dining Room, Bedroom, Living Room, Bathroom, Office), plus the dummy cube
+under `basic/dummy-cube` which declares no facet. All 37 ship a committed
 `thumbnail.jpg` and a `builder.py`; none uses the model-file (assets) path.
 
 Everything scriptable runs inside FreeCAD via

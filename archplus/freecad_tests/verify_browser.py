@@ -183,9 +183,9 @@ def run():
                type(panel.parentWidget()).__name__))
 
     # B2 - the chip row.
-    expected = ["All · 36", "Bathroom · 8", "Bedroom · 10",
+    expected = ["All · 37", "Bathroom · 8", "Bedroom · 10",
                 "Dining Room · 2", "Kitchen · 11", "Living Room · 8",
-                "Office · 2"]
+                "Office · 2", "(unclassified) · 1"]
     h.check("B2 chip row labels and counts",
             sorted(_chip_texts(panel)) == sorted(expected),
             detail="got %r" % (_chip_texts(panel),))
@@ -197,10 +197,10 @@ def run():
             clicked and len(_grid_names(panel)) == 8,
             detail="clicked=%r count=%d" % (clicked,
                                             len(_grid_names(panel))))
-    clicked = _click_chip(panel, "All · 36")
+    clicked = _click_chip(panel, "All · 37")
     h.process_events(100)
-    h.check("B4 All chip restores 36 parts",
-            clicked and len(_grid_names(panel)) == 36,
+    h.check("B4 All chip restores 37 parts",
+            clicked and len(_grid_names(panel)) == 37,
             detail="clicked=%r count=%d" % (clicked,
                                             len(_grid_names(panel))))
 
@@ -227,7 +227,7 @@ def run():
 
     # B6 - debounced search (back on All, so the room filter cannot hide
     # a match from another room).
-    _click_chip(panel, "All · 36")
+    _click_chip(panel, "All · 37")
     h.process_events(100)
     _search(panel, "toilet")
     names = _grid_names(panel)
@@ -297,6 +297,6 @@ def run():
             flashes == [],
             detail="%d momentary window(s): %r" % (len(flashes), flashes[:8]))
     _search(panel, "")
-    _click_chip(panel, "All · 36")
+    _click_chip(panel, "All · 37")
     h.process_events(100)
     return h.failures()
