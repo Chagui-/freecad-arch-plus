@@ -206,7 +206,7 @@ class StairsPlusTaskPanel:
         # Debounce timer: coalesce rapid edits into one recompute.
         self._timer = QtCore.QTimer()
         self._timer.setSingleShot(True)
-        self._timer.setInterval(200)
+        self._timer.setInterval(widgets.LIVE_REBUILD_DEBOUNCE_MS)
         self._timer.timeout.connect(self._apply)
 
         # Connect every input to the live-update scheduler.

@@ -735,10 +735,7 @@ class WindowsPlusTaskPanel:
         # Debounce timer
         self._timer = QtCore.QTimer()
         self._timer.setSingleShot(True)
-        # Long enough that a run of spinner clicks or a typed number is one
-        # rebuild rather than one per click, short enough that the model
-        # follows a drag while it happens.
-        self._timer.setInterval(450)
+        self._timer.setInterval(widgets.LIVE_REBUILD_DEBOUNCE_MS)
         self._timer.timeout.connect(self._apply)
 
         # Connect widgets to live-update scheduler

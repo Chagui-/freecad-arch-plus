@@ -159,7 +159,7 @@ class WallPlusTaskPanel:
 
         self._timer = QtCore.QTimer()
         self._timer.setSingleShot(True)
-        self._timer.setInterval(200)
+        self._timer.setInterval(widgets.LIVE_REBUILD_DEBOUNCE_MS)
         self._timer.timeout.connect(self._apply)
 
         for w in (self.width, self.height, self.offset):
@@ -622,7 +622,7 @@ class WallSegmentTaskPanel:
 
         self._timer = QtCore.QTimer()
         self._timer.setSingleShot(True)
-        self._timer.setInterval(200)
+        self._timer.setInterval(widgets.LIVE_REBUILD_DEBOUNCE_MS)
         self._timer.timeout.connect(self._apply)
 
         for w in (self.width, self.height):

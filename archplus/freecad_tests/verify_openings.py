@@ -276,7 +276,7 @@ def _live_edit_checks(doc):
     s2dmod.Shape2DView.execute = counting_view_execute
     try:
         wg.WindowsPlusTaskPanel._setmm(panel.width, 1600.0)   # a spinner click
-        h.process_events(900)                                 # past the debounce
+        h.process_events(2300)                                # past the 2 s debounce
         live_views = list(executed)
         cut_after = segment.Shape.Volume
     finally:

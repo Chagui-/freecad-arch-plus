@@ -53,7 +53,7 @@ def run():
     # L2 - editing a field rebuilds the placed part live, and pins the
     # field on the object.
     panel.editForm.setField("Width", 1600.0)
-    h.process_events(500)  # the live apply is debounced
+    h.process_events(2300)  # the live apply is debounced
     h.check("L2 editing a field rebuilds the placed part live",
             abs(bed.Width.Value - 1600.0) < 0.1
             and "Width" not in (bed.AutoParams or [])
@@ -64,14 +64,14 @@ def run():
 
     # L3 - Reset puts the field back to the manifest's answer.
     panel.editForm.reset()
-    h.process_events(500)
+    h.process_events(2300)
     h.check("L3 Reset restores the manifest default",
             abs(bed.Width.Value - 1800.0) < 0.1,
             detail="Width=%.1f" % (bed.Width.Value,))
 
     # L4 - Apply commits the whole edit session as one undo step.
     panel.editForm.setField("Width", 1600.0)
-    h.process_events(500)
+    h.process_events(2300)
     panel._onApply()
     h.process_events(100)
     h.check("L4 Apply commits the edited value",
@@ -109,7 +109,7 @@ def run():
             detail="derived_before=%r auto=%r displayed=%r"
             % (derived_before, auto, displayed))
     panel.editForm.setField("Height", 700.0)
-    h.process_events(500)
+    h.process_events(2300)
     pinned_before_discard = abs(chest.Height.Value - 700.0) < 0.1
     panel._onDiscard()
     h.process_events(100)
