@@ -330,6 +330,29 @@ def door_seam(shape, width, depth, height, seam_width=4.0, seam_depth=6.0,
         return shape
 
 
+# The door line: how wide the slot behind a door is, and how much material
+# is left at each end of it so the door stays joined to what it hangs on.
+DOOR_LINE_GAP = 1.0
+DOOR_LINE_BRIDGE = 2.0
+
+
+def door_line_boxes(x0, x1, y, z0, z1, gap=DOOR_LINE_GAP,
+                    bridge=DOOR_LINE_BRIDGE):
+    """The slot that draws a door line in plan, for cut_boxes().
+
+    A door and the case behind it are fused into one solid, so a plan cut
+    through a tall unit - a wardrobe, a pantry, a fridge, all taller than
+    the cut - comes out as one region with no line where the doors stand:
+    the unit reads as a box. A `gap`-wide slot centred on the doors' back
+    plane `y`, running from `z0` to `z1`, gives the cut that line. It stops
+    `bridge` short of `x0` and `x1`, so the doors stay one solid with the
+    case: what a 1:50 plan cannot see is the 2mm missing at each end."""
+    length = x1 - x0 - 2.0 * bridge
+    if length <= 0 or z1 <= z0:
+        return []
+    return [(x0 + bridge, y - gap / 2.0, z0, length, gap, z1 - z0)]
+
+
 def oval(shape, scale_x, scale_y):
     """Non-uniform XY scale - turns a circular cylinder/cone into an oval
     footprint, used for basin and toilet-bowl bodies."""

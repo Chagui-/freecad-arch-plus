@@ -50,8 +50,13 @@ def carcass(width, depth, height, kick_height, kick_depth, radius=8.0,
 
 
 def doors(shape, width, height, door_count, base_z, margin=None,
-           groove=6.0, seam=4.0):
-    """Cut door seams and a panel reveal into a carcass front."""
+           groove=6.0, seam=4.0, seam_reach=7.0):
+    """Cut door seams and a panel reveal into a carcass front.
+
+    `seam_reach` is how far into the front the seams between doors run. A
+    unit drawn with a door line (see door_line()) runs them to just short of
+    it, so a plan cut shows each seam meeting the door line rather than a
+    notch in the front."""
     if door_count < 1:
         return shape
     door_width = width / door_count
@@ -61,7 +66,7 @@ def doors(shape, width, height, door_count, base_z, margin=None,
     # an 800mm two-door unit is nine boxes and one boolean.
     boxes = [
         (i * door_width - seam / 2.0, -1.0, base_z,
-         seam, 8.0, height - base_z)
+         seam, seam_reach + 1.0, height - base_z)
         for i in range(1, door_count)
     ]
     for i in range(door_count):
@@ -93,6 +98,22 @@ def pulls(width, height, door_count, base_z, y, vertical=True):
                                   i * door_width + (door_width - length) / 2.0,
                                   y, height - 60.0))
     return pulls
+
+
+# How far a seam between doors runs into a front drawn with a door line:
+# to a millimetre short of the slot, so the leaves stay joined to each other.
+DOOR_LINE_SEAM_REACH = PANEL - sh.DOOR_LINE_GAP / 2.0 - 1.0
+
+
+def door_line(shape, width, z0, z1, thickness=PANEL):
+    """Cut the door line behind a front `thickness` deep, from `z0` to `z1`.
+
+    For the tall units, which a floor plan cuts through: without it the cut
+    shows the doors and the case as one region (see shapes.door_line_boxes).
+    Call it in the case's own frame, like split_front(), whose split it
+    matches."""
+    return sh.cut_boxes(shape, sh.door_line_boxes(0.0, width, thickness,
+                                                  z0, z1))
 
 
 def split_front(shape, width, height, thickness=PANEL):

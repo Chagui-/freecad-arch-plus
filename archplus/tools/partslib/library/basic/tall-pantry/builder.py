@@ -37,8 +37,14 @@ def build(params, assets, ctx):
     carcass = _shared.carcass(width, max(depth - _HANDLE_PROTRUSION, 1.0),
                               height, kick_height,
                               min(60.0, depth * 0.1))
-    carcass = _shared.doors(carcass, width, tier_z, leaves, kick_height)
-    carcass = _shared.doors(carcass, width, height, leaves, tier_z)
+    reach = _shared.DOOR_LINE_SEAM_REACH
+    carcass = _shared.doors(carcass, width, tier_z, leaves, kick_height,
+                            seam_reach=reach)
+    carcass = _shared.doors(carcass, width, height, leaves, tier_z,
+                            seam_reach=reach)
+    # A floor plan cuts through a pantry, so the doors need a line behind
+    # them to show in it - and, open at the top, from above as well.
+    carcass = _shared.door_line(carcass, width, kick_height, height + 1.0)
     # The door line comes off the carcass's front in the carcass's own
     # frame, before it is placed: the larder doors are then a piece of
     # their own rather than grooves in the case.
