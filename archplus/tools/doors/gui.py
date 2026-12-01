@@ -786,10 +786,10 @@ class DoorsPlusTaskPanel:
         # Debounce timer
         self._timer = QtCore.QTimer()
         self._timer.setSingleShot(True)
-        # Long enough that a run of spinner clicks or a typed number is one
-        # rebuild rather than one per click, short enough that the model
-        # follows a drag while it happens.
-        self._timer.setInterval(450)
+        # Two seconds after the last change: long enough that typing a
+        # number is one rebuild, not one per digit (each rebuild blocks the
+        # UI while the mesh regenerates).
+        self._timer.setInterval(2000)
         self._timer.timeout.connect(self._apply)
 
         # Connect widgets to live-update scheduler

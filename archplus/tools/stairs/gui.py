@@ -203,10 +203,11 @@ class StairsPlusTaskPanel:
         structForm.addRow("Stringer width", self.stringerW)
         outer.addWidget(structBox)
 
-        # Debounce timer: coalesce rapid edits into one recompute.
+        # Debounce timer: coalesce rapid edits into one recompute. Two
+        # seconds, so typing a number is one rebuild, not one per digit.
         self._timer = QtCore.QTimer()
         self._timer.setSingleShot(True)
-        self._timer.setInterval(200)
+        self._timer.setInterval(2000)
         self._timer.timeout.connect(self._apply)
 
         # Connect every input to the live-update scheduler.
