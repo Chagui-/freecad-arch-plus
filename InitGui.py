@@ -43,6 +43,9 @@ def _injectIntoBIM():
         import archplus.tools.walk.gui  # noqa: F401
         import archplus.tools.walls.gui  # noqa: F401
         import archplus.tools.sections.gui  # noqa: F401
+        # Opening Transform over another task panel accepts that panel.
+        from archplus.common import transform_switch
+        transform_switch.install()
         workbench.appendToolbar(toolbar, commands)
         workbench.appendMenu(toolbar, commands + menu_only)
 
