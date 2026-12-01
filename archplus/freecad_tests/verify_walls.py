@@ -1755,7 +1755,7 @@ def _w38_live_edit_skips_drawings(doc):
 
     panel.overrideW.setChecked(True)
     widgets.set_mm(panel.width, 400.0)               # a spinner click
-    h.process_events(900)                            # past the debounce
+    h.process_events(2300)                           # past the 2 s debounce
     seg_after = seg.Shape.Volume
     body_after = wall.Shape.Volume
     drawing_during = _drawing_fingerprint(view)
