@@ -68,13 +68,27 @@ def test_wall_set_edit_reports_a_refused_switch(fake_control,
 
 
 @pytest.mark.parametrize("segment", [False, True])
-def test_wall_set_edit_enters_edit_after_switching(fake_control,
-                                                   stub_wall_panels, segment):
+def test_wall_set_edit_opens_the_panel_outside_edit_mode(fake_control,
+                                                         stub_wall_panels,
+                                                         segment):
+    """Like doors: the panel opens and FreeCAD is told not to enter edit
+    mode, so no edit reset can close the panel without accepting it."""
     fake_control.open(closes_on_accept=True)
     vobj = types.SimpleNamespace(Object=_wall(segment))
 
-    assert walls_object._ViewProviderWall.setEdit(None, vobj, 0) is True
+    assert walls_object._ViewProviderWall.setEdit(None, vobj, 0) is False
+    assert fake_control.accepts == 1
     assert len(fake_control.shown) == 1
+
+
+@pytest.mark.parametrize("segment", [False, True])
+def test_wall_declines_transform(fake_control, stub_wall_panels, segment):
+    """Roots and segments keep an identity placement - a wall moves with its
+    sketch - so Transform's edit mode is declined and no panel opens."""
+    vobj = types.SimpleNamespace(Object=_wall(segment))
+
+    assert walls_object._ViewProviderWall.setEdit(None, vobj, 1) is False
+    assert fake_control.shown == []
 
 
 @pytest.fixture

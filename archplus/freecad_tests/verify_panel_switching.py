@@ -13,6 +13,8 @@ from archplus.freecad_tests import _harness as h
 from archplus.freecad_tests.verify_doors import _door
 from archplus.tools.doors import gui as doors_gui
 from archplus.tools.stairs import gui as stairs_gui
+from archplus.tools.walls import gui as walls_gui
+from archplus.tools.walls import object as walls_object
 from archplus.tools.windows import gui as windows_gui
 from archplus.tools.windows import object as windows_object
 
@@ -55,6 +57,19 @@ class _StubbornPanel:
     def reject(self):
         FreeCADGui.Control.closeDialog()
         return True
+
+
+class _EditCounter:
+    """Counts objects entering edit, to catch a switch that loops."""
+
+    def __init__(self):
+        self.count = 0
+
+    def reset(self):
+        self.count = 0
+
+    def slotInEdit(self, vobj):
+        self.count += 1
 
 
 def _content():
@@ -111,13 +126,25 @@ def run():
     window = windows_object.makeWindow(wsk, 1000.0, 1000.0, wparts,
                                        name="SwitchWindow")
     stairs = stairs_gui.makeStairsPlus()
+    import Part
+    wall_sketch = doc.addObject("Sketcher::SketchObject", "WallSketch")
+    wall_sketch.addGeometry(Part.LineSegment(FreeCAD.Vector(0, 3000, 0),
+                                             FreeCAD.Vector(4000, 3000, 0)),
+                            False)
     doc.recompute()
+    wall = walls_object.makeWall(doc, sketch=wall_sketch)
+    doc.recompute()
+    segment = wall.Group[0]
     h.process_events(300)
 
     h.mark("objects built")
     doors = _Spy(doors_gui.DoorsPlusTaskPanel)
     windows = _Spy(windows_gui.WindowsPlusTaskPanel)
     stairs_spy = _Spy(stairs_gui.StairsPlusTaskPanel)
+    wall_panels = _Spy(walls_gui.WallPlusTaskPanel)
+    segment_panels = _Spy(walls_gui.WallSegmentTaskPanel)
+    edits = _EditCounter()
+    FreeCADGui.addDocumentObserver(edits)
     try:
         h.mark("S1")
         # S1 - Transform -> door: the move is kept, the door panel opens.
@@ -230,7 +257,77 @@ def run():
                 detail="stairs made=%d door accepted=%d"
                 % (stairs_spy.made, doors.accepted - accepted_before))
         _clear()
+        # W2 - walls decline Transform (roots and segments keep an identity
+        # placement; a wall moves with its sketch): nothing opens, nothing
+        # enters edit, and above all the switch does not loop.
+        for target, label in ((wall, "root"), (segment, "segment")):
+            h.mark("W2 " + label)
+            edits.reset()
+            made = wall_panels.made + segment_panels.made
+            _transform(target)
+            h.process_events(700)
+            h.check("W2 Transform on a wall %s is declined without a loop"
+                    % label,
+                    not FreeCADGui.Control.activeDialog()
+                    and edits.count == 0 and _in_edit() is None
+                    and wall_panels.made + segment_panels.made == made,
+                    detail="content=%r in_edit_events=%d wall_panels=%d"
+                    % (_content(), edits.count,
+                       wall_panels.made + segment_panels.made - made))
+            _clear()
+
+        # W3 - wall panel -> Transform accepts the wall panel.
+        h.mark("W3")
+        accepted = wall_panels.accepted
+        FreeCADGui.ActiveDocument.setEdit(wall, 0)
+        h.process_events(300)
+        _transform(box)
+        h.check("W3 opening Transform over the wall panel accepts it",
+                wall_panels.accepted - accepted == 1
+                and _content() == [transform_switch.TRANSFORM_CONTENT]
+                and _in_edit() is box,
+                detail="accepted=%d content=%r in_edit=%r"
+                % (wall_panels.accepted - accepted, _content(), _in_edit()))
+        _clear()
+
+        # W4 - wall panel -> segment double-click accepts the wall panel.
+        h.mark("W4")
+        accepted, made = wall_panels.accepted, segment_panels.made
+        FreeCADGui.ActiveDocument.setEdit(wall, 0)
+        h.process_events(300)
+        FreeCADGui.ActiveDocument.setEdit(segment, 0)
+        h.process_events(300)
+        h.check("W4 editing a segment over the wall panel accepts it",
+                wall_panels.accepted - accepted == 1
+                and segment_panels.made - made == 1
+                and FreeCADGui.Control.activeDialog(),
+                detail="accepted=%d made=%d"
+                % (wall_panels.accepted - accepted,
+                   segment_panels.made - made))
+        _clear()
+
+        # W5 - door panel -> wall, then wall -> door.
+        h.mark("W5")
+        accepted_door, made = doors.accepted, wall_panels.made
+        _double_click(door)
+        FreeCADGui.ActiveDocument.setEdit(wall, 0)
+        h.process_events(300)
+        wall_ok = (doors.accepted - accepted_door == 1
+                   and wall_panels.made - made == 1)
+        accepted_wall, made_door = wall_panels.accepted, doors.made
+        _double_click(door)
+        h.check("W5 door panel -> wall panel -> door panel, each accepting "
+                "the last",
+                wall_ok and wall_panels.accepted - accepted_wall == 1
+                and doors.made - made_door == 1,
+                detail="wall_ok=%r wall accepted=%d door made=%d"
+                % (wall_ok, wall_panels.accepted - accepted_wall,
+                   doors.made - made_door))
+        _clear()
     finally:
+        FreeCADGui.removeDocumentObserver(edits)
+        wall_panels.restore()
+        segment_panels.restore()
         doors.restore()
         windows.restore()
         stairs_spy.restore()

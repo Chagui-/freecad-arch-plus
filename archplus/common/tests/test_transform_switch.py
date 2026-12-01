@@ -156,3 +156,33 @@ def test_install_twice_registers_one_observer(fake_gui):
     transform_switch.install()
 
     assert len(fake_gui.observers) == 1
+
+
+def test_recover_does_not_answer_its_own_rerun(fake_gui, monkeypatch):
+    """A view provider that answers Transform's edit with its own panel
+    leaves the re-run stuck again; the switch must not chase it forever."""
+    import sys
+    scheduled = []
+    monkeypatch.setattr(sys.modules["PySide.QtCore"], "QTimer",
+                        types.SimpleNamespace(
+                            singleShot=lambda ms, fn: scheduled.append(fn)),
+                        raising=False)
+    observer = transform_switch._TransformSwitchObserver()
+    box = types.SimpleNamespace(
+        Object=types.SimpleNamespace(
+            Name="Box", Document=types.SimpleNamespace(Name="Doc")))
+
+    def rerun(name, index=0):
+        fake_gui.calls.append(name)
+        fake_gui.dialog_open = True   # the object's own panel, not Transform
+        observer.slotInEdit(box)
+
+    fake_gui.runCommand = rerun
+    monkeypatch.setattr(FreeCADGui, "runCommand", rerun)
+
+    observer.slotInEdit(box)
+    assert len(scheduled) == 1
+    scheduled.pop()()
+
+    assert fake_gui.calls.count("Std_TransformManip") == 1
+    assert scheduled == []

@@ -1518,13 +1518,23 @@ class _ViewProviderWall:
             pass
 
     def setEdit(self, vobj, mode=0):
+        # Always False, so FreeCAD never holds a wall in edit mode - the
+        # doors pattern. A held edit would be reset (closing the panel
+        # WITHOUT its accept) whenever Transform or another object's edit
+        # takes over; outside edit mode the panel is accepted instead.
+        # Other modes are declined: roots and segments keep an identity
+        # Placement (a wall moves with its sketch), so Transform has nothing
+        # to move, and answering it with the wall panel would look like a
+        # refused Transform to the panel switch.
+        if mode != 0:
+            return False
         from archplus.tools.walls import gui
         obj = vobj.Object
-        # False when the open panel would not close: FreeCAD must not then
-        # sit in edit mode with no panel to leave it.
         if is_segment(obj):
-            return gui.showSegmentPanel(obj)
-        return gui.showWallPanel(obj)
+            gui.showSegmentPanel(obj)
+        else:
+            gui.showWallPanel(obj)
+        return False
 
     def unsetEdit(self, vobj, mode=0):
         import FreeCADGui

@@ -22,6 +22,10 @@ TRANSFORM_EDIT_MODE = 1
 TRANSFORM_CONTENT = "Gui::TaskTransform"
 
 _observer = None
+# True while recover() runs. Its own Transform re-run fires slotInEdit
+# synchronously; that call is never answered, so a view provider that meets
+# Transform with its own panel cannot send the switch round in a loop.
+_recovering = False
 
 
 def isStuckTransform(edit_mode, content_classes):
@@ -66,17 +70,23 @@ def recover(doc_name, obj_name):
             "ArchPlus: the open task panel did not close; close it to "
             "transform %s\n" % obj_name)
         return
-    FreeCADGui.getDocument(doc_name).resetEdit()
-    FreeCADGui.Selection.clearSelection()
-    FreeCADGui.Selection.addSelection(obj)
-    FreeCADGui.runCommand("Std_TransformManip", 0)
+    global _recovering
+    _recovering = True
+    try:
+        FreeCADGui.getDocument(doc_name).resetEdit()
+        FreeCADGui.Selection.clearSelection()
+        FreeCADGui.Selection.addSelection(obj)
+        FreeCADGui.runCommand("Std_TransformManip", 0)
+    finally:
+        _recovering = False
 
 
 class _TransformSwitchObserver:
     def slotInEdit(self, vobj):
         # Never act inside FreeCAD's setEdit: note the state and come back
-        # from the event loop. The re-run Transform fires this again, and is
-        # then not stuck (its own dialog is showing), so it does not loop.
+        # from the event loop. recover()'s own re-run is left alone.
+        if _recovering:
+            return
         try:
             obj = vobj.Object
             doc_name, obj_name = obj.Document.Name, obj.Name
