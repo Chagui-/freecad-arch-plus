@@ -15,7 +15,8 @@ segment or placed library part while another task panel is open, including
 FreeCAD's Transform, accepts that panel (as if you pressed OK) and opens the
 new one. Opening Transform while any panel is open does the same, for ArchPlus
 panels and FreeCAD's own. If the open panel refuses to close (it rejected a
-value), nothing new opens and you stay where you were.
+value), nothing new opens and you stay where you were. Walls and wall segments
+do not take Transform: a wall moves with its sketch, so transform the sketch.
 
 ## Stairs
 
