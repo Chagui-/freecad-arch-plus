@@ -122,14 +122,17 @@ def run():
             % (pinned_before_discard, chest.Height.Value,
                chest.AutoParams, getattr(panel, "obj", None)))
 
-    # L6 - one edit at a time; a second part must not hijack the session.
+    # L6 - one edit at a time: opening a second part accepts the first
+    # (as if Apply were pressed) and moves the session to the second.
     partslib_gui.editPart(bed)
-    panel = partslib_gui._editPanel
+    first = partslib_gui._editPanel
     second = partslib_gui.editPart(chest)
-    h.check("L6 a second edit refuses while one is open",
-            not second and panel.obj is bed,
-            detail="second=%r obj=%r"
-            % (second, getattr(panel, "obj", None)))
+    h.process_events(100)
+    panel = partslib_gui._editPanel
+    h.check("L6 a second edit accepts the open one and takes over",
+            second and panel is not first and panel.obj is chest,
+            detail="second=%r same_panel=%r obj=%r"
+            % (second, panel is first, getattr(panel, "obj", None)))
     panel._onDiscard()
     h.process_events(100)
 
