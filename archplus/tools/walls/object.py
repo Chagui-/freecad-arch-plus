@@ -1520,11 +1520,11 @@ class _ViewProviderWall:
     def setEdit(self, vobj, mode=0):
         from archplus.tools.walls import gui
         obj = vobj.Object
+        # False when the open panel would not close: FreeCAD must not then
+        # sit in edit mode with no panel to leave it.
         if is_segment(obj):
-            gui.showSegmentPanel(obj)
-        else:
-            gui.showWallPanel(obj)
-        return True
+            return gui.showSegmentPanel(obj)
+        return gui.showWallPanel(obj)
 
     def unsetEdit(self, vobj, mode=0):
         import FreeCADGui

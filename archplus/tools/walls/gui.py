@@ -14,6 +14,7 @@ from FreeCAD import Vector
 
 from PySide import QtCore, QtGui
 
+from archplus.common import panels
 from archplus.common import widgets
 from archplus.common.recompute import recompute_only
 from archplus.tools.walls import object as walls_object
@@ -338,11 +339,21 @@ class WallPlusCommand:
 
 
 def showWallPanel(obj):
+    """Open the wall panel for `obj`, accepting any open panel first.
+    True when it is showing."""
+    if not panels.acceptActivePanel():
+        return False
     FreeCADGui.Control.showDialog(WallPlusTaskPanel(obj))
+    return True
 
 
 def showSegmentPanel(obj):
+    """Open the segment panel for `obj`, accepting any open panel first.
+    True when it is showing."""
+    if not panels.acceptActivePanel():
+        return False
     FreeCADGui.Control.showDialog(WallSegmentTaskPanel(obj))
+    return True
 
 
 class _WallSelectionObserver:

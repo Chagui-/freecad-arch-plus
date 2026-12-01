@@ -1259,8 +1259,10 @@ class _ViewProviderWindow(ArchComponent.ViewProviderComponent):
     def _openDoorsPlusPanel(self, obj):
         "Open the DoorsPlus configuration panel for `obj`. Returns True if shown."
 
-        # Don't stack panels if one is already open.
-        if FreeCADGui.Control.activeDialog():
+        # Accept whatever panel is open first, as if OK were pressed; one
+        # that will not close keeps the user where they were.
+        from archplus.common import panels
+        if not panels.acceptActivePanel():
             return False
         try:
             from . import gui as doorsplus_gui

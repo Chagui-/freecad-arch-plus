@@ -1558,13 +1558,10 @@ def editPart(obj):
         FreeCAD.Console.PrintError(
             "ArchPlus: %s is not a placed library part\n" % (obj.Label,))
         return False
-    # activeDialog() answers False (not None) with nothing open, so the
-    # truthiness check is load-bearing - the doors guard is written the
-    # same way.
-    if FreeCADGui.Control.activeDialog():
-        FreeCAD.Console.PrintError(
-            "ArchPlus: close the open task panel before editing %s\n"
-            % (obj.Label,))
+    # Whatever is in the task view is accepted first, as if OK were
+    # pressed; one that will not close keeps the user where they were.
+    from archplus.common import panels
+    if not panels.acceptActivePanel():
         return False
 
     found = partslib_object.resolveEntry(getattr(obj, "PartId", ""))
