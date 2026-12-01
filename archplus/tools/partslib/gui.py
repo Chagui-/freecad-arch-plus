@@ -210,12 +210,11 @@ _PREVIEW_WARNED = False
 
 _PREVIEW_HEIGHT = 180
 
-# How long the panel waits after the last keystroke before doing expensive
-# work. The search field only filters the grid, so it stays quick; a
-# parameter edit rebuilds the part's mesh (blocking the UI while it does),
-# so it waits two seconds - typing "800" is one rebuild, not three.
+# How long the search field waits after the last keystroke before
+# refiltering the grid. It only filters, so it stays quick; parameter edits
+# rebuild the part's mesh and use the shared, longer
+# widgets.LIVE_REBUILD_DEBOUNCE_MS instead.
 _DEBOUNCE_MS = 250
-_REBUILD_DEBOUNCE_MS = 2000
 
 _panel = None
 
@@ -420,7 +419,7 @@ class PartsLibraryPanel(QtGui.QWidget):
 
         self._paramTimer = QtCore.QTimer(self)
         self._paramTimer.setSingleShot(True)
-        self._paramTimer.setInterval(_REBUILD_DEBOUNCE_MS)
+        self._paramTimer.setInterval(archplus_widgets.LIVE_REBUILD_DEBOUNCE_MS)
         self._paramTimer.timeout.connect(self._refreshPreview)
 
         # There used to be a W/D/H readout here, measured from the built
@@ -1451,7 +1450,7 @@ class PartEditTaskPanel:
         # typing "800" into Width is one rebuild, not three.
         self._timer = QtCore.QTimer(self.form)
         self._timer.setSingleShot(True)
-        self._timer.setInterval(_REBUILD_DEBOUNCE_MS)
+        self._timer.setInterval(archplus_widgets.LIVE_REBUILD_DEBOUNCE_MS)
         self._timer.timeout.connect(self._applyLiveEdit)
 
         buttons = QtGui.QHBoxLayout()

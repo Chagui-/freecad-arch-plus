@@ -786,10 +786,7 @@ class DoorsPlusTaskPanel:
         # Debounce timer
         self._timer = QtCore.QTimer()
         self._timer.setSingleShot(True)
-        # Two seconds after the last change: long enough that typing a
-        # number is one rebuild, not one per digit (each rebuild blocks the
-        # UI while the mesh regenerates).
-        self._timer.setInterval(2000)
+        self._timer.setInterval(widgets.LIVE_REBUILD_DEBOUNCE_MS)
         self._timer.timeout.connect(self._apply)
 
         # Connect widgets to live-update scheduler

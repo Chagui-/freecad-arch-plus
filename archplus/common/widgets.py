@@ -14,6 +14,14 @@ import FreeCADGui
 from PySide import QtGui, QtCore
 
 
+# How long a task panel waits after the last widget change before rebuilding
+# the object live. A rebuild blocks the UI while the mesh regenerates, so this
+# is long enough that typing a number is one rebuild, not one per digit.
+# Shared by the doors, windows, stairs and parts library panels so they stay
+# in sync: change it here, not in a panel.
+LIVE_REBUILD_DEBOUNCE_MS = 2000
+
+
 def mm(w):
     """Read a length widget's value in millimetres (FreeCAD's base unit)."""
     try:
