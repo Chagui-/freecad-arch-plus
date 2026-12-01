@@ -12,11 +12,11 @@ from archplus.freecad_tests import _harness as h
 # the depth from the front of the part to the back of its doors, and so to
 # the slot. Read off the builders: the wardrobe's 15mm cornice overhang and
 # the pantry's 7mm pull clearance put the case's front back from the origin,
-# and the doors are the family's 18mm panel; the fridge's slabs stand behind
-# their handles (26 + 35) and are 60 thick.
+# and the doors are drawn 45mm thick (_shared.TALL_DOOR); the fridge's slabs
+# stand behind their handles (26 + 35) and are 60 thick.
 _CASES = (
-    ("basic/wardrobe", None, 15.0 + 18.0),
-    ("basic/tall-pantry", None, 7.0 + 18.0),
+    ("basic/wardrobe", None, 15.0 + 45.0),
+    ("basic/tall-pantry", None, 7.0 + 45.0),
     ("basic/fridge", "single", 26.0 + 35.0 + 60.0),
     ("basic/fridge", "double", 26.0 + 35.0 + 60.0),
 )

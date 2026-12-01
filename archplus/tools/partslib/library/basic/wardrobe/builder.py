@@ -38,9 +38,11 @@ def build(params, assets, ctx):
     # Seams between doors and the reveal around each: all one boolean.
     # The seams run to just short of the door line cut below, so a plan cut
     # shows each one meeting it.
+    door = _shared.TALL_DOOR
     grooves = [
         (i * door_width - 2.5, -1.0, kick_height,
-         5.0, _shared.DOOR_LINE_SEAM_REACH + 1.0, carcass_height - kick_height)
+         5.0, _shared.door_line_seam_reach(door) + 1.0,
+         carcass_height - kick_height)
         for i in range(1, door_count)
     ]
     for i in range(door_count):
@@ -53,12 +55,12 @@ def build(params, assets, ctx):
     # A floor plan cuts through a wardrobe, so the doors need a line behind
     # them to show in it. Its top runs into the cornice, which closes it.
     carcass = _shared.door_line(carcass, carcass_width, kick_height,
-                                carcass_height)
+                                carcass_height, thickness=door)
     # The door line comes off the case in the case's own frame, before it
     # is placed: the front layer is the doors, the rest the carcass behind
     # them, and the two still add up to the one solid the case was.
     front, carcass = _shared.split_front(carcass, carcass_width,
-                                         carcass_height)
+                                         carcass_height, thickness=door)
     carcass = sh.place(carcass, overhang, overhang, 0)
     front = sh.place(front, overhang, overhang, 0)
 

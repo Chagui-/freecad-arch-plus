@@ -100,9 +100,20 @@ def pulls(width, height, door_count, base_z, y, vertical=True):
     return pulls
 
 
-# How far a seam between doors runs into a front drawn with a door line:
-# to a millimetre short of the slot, so the leaves stay joined to each other.
-DOOR_LINE_SEAM_REACH = PANEL - sh.DOOR_LINE_GAP / 2.0 - 1.0
+# How thick the doors of a tall unit are drawn: deeper than the panel they
+# are made of, because a floor plan cuts through a tall unit and an 18mm
+# door is a hairline against its front at plan scale. 45 was picked from
+# plan cuts at 18, 30, 45 and 60: it reads as a door, close to the fridge's
+# 60mm slabs, without eating into the unit. The front's colour runs this
+# deep down the sides in 3D.
+TALL_DOOR = 45.0
+
+
+def door_line_seam_reach(thickness):
+    """How far a seam between doors runs into a front `thickness` deep that
+    is drawn with a door line: to a millimetre short of the slot, so the
+    leaves stay joined to each other."""
+    return thickness - sh.DOOR_LINE_GAP / 2.0 - 1.0
 
 
 def door_line(shape, width, z0, z1, thickness=PANEL):
