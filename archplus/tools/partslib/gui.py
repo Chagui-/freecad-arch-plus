@@ -35,6 +35,7 @@ from PySide import QtGui, QtCore
 _DIR = os.path.dirname(__file__)     # archplus/tools/partslib/ itself
 
 from archplus.common import widgets as archplus_widgets
+from archplus.common.recompute import recompute_only
 
 from . import index as partslib_index
 from . import theme as partslib_theme
@@ -1485,7 +1486,12 @@ class PartEditTaskPanel:
         The object updates in place - Placement is untouched - so the 3D
         view shows exactly what Apply would commit. Derived fields are then
         refreshed from the values execute() wrote back onto the object, the
-        same way the browser's preview re-measures."""
+        same way the browser's preview re-measures.
+
+        Only the part is recomputed, not the document: the section views
+        and drawings downstream of it cost seconds per rebuild and only need
+        the finished state, which _endEdit() recomputes once (see
+        common/recompute.py, and the doors/walls panels that do the same)."""
         from . import object as partslib_object
 
         if self.obj is None:
@@ -1495,7 +1501,7 @@ class PartEditTaskPanel:
                                      self.editForm.values(),
                                      self.editForm.autoNames())
             self.obj.Proxy.execute(self.obj)
-            self.obj.Document.recompute()
+            recompute_only([self.obj])
         except Exception as exc:
             FreeCAD.Console.PrintError(
                 "ArchPlus: cannot apply the edit to %s: %s\n"
@@ -1515,23 +1521,39 @@ class PartEditTaskPanel:
         """Commit or abort the edit transaction, once.
 
         obj is cleared first, so an Apply button press followed by the OK
-        button (or any other double-close) is a no-op the second time."""
+        button (or any other double-close) is a no-op the second time.
+
+        A commit first applies a change still waiting on the debounce: the
+        wait is long enough (widgets.LIVE_REBUILD_DEBOUNCE_MS) that typing a
+        value and pressing OK straight away is normal, and stopping the timer
+        alone would commit the value from before it. Either way the document
+        is recomputed once at the end, since the live path recomputed only
+        the part and left the drawings behind."""
         obj = self.obj
         if obj is None:
             return
+        doc = obj.Document
+        if commit and self._timer.isActive():
+            self._timer.stop()
+            self._applyLiveEdit()
         self.obj = None
         self._timer.stop()
         if self._open:
             try:
                 if commit:
-                    obj.Document.commitTransaction()
+                    doc.commitTransaction()
                 else:
-                    obj.Document.abortTransaction()
+                    doc.abortTransaction()
             except Exception as exc:
                 FreeCAD.Console.PrintWarning(
                     "ArchPlus: cannot %s the edit: %s\n"
                     % ("apply" if commit else "discard", exc))
             self._open = False
+        try:
+            doc.recompute()
+        except Exception as exc:
+            FreeCAD.Console.PrintWarning(
+                "ArchPlus: cannot recompute after the edit: %s\n" % (exc,))
 
     # -- task panel callbacks (FreeCAD's OK / Cancel) ---------------------
     def accept(self):

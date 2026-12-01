@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 #
 # Edit checks: opening a placed part in the edit task panel and editing its
-# parameters - Part L of docs/PARTS-LIBRARY-VERIFICATION.md (L1-L6).
+# parameters - Part L of docs/PARTS-LIBRARY-VERIFICATION.md (L1-L6, L10-L11).
 #
 # Everything here goes through the same routing the double-click and the
 # context-menu entry use (gui.editPart), so covering that one path covers
@@ -136,4 +136,89 @@ def run():
     panel._onDiscard()
     h.process_events(100)
 
+    _ok_within_debounce(bed)
+    _live_edit_leaves_drawings(doc, bed, chest)
+
     return h.failures()
+
+
+def _ok_within_debounce(bed):
+    """L10 - OK pressed before the debounce fires still commits the value.
+
+    The live rebuild waits two seconds after the last change, so typing a
+    value and pressing OK at once is ordinary use; the pending change has to
+    be applied, not dropped with the timer."""
+    partslib_gui.editPart(bed)
+    panel = partslib_gui._editPanel
+    h.process_events(100)
+    before = bed.Width.Value
+    target = 1400.0 if abs(before - 1400.0) > 1.0 else 1500.0
+    panel.editForm.setField("Width", target)
+    h.process_events(50)                    # well inside the 2 s debounce
+    pending = panel._timer.isActive()
+    panel.accept()
+    h.process_events(100)
+    h.check("L10 OK inside the debounce commits the pending value",
+            pending and abs(bed.Width.Value - target) < 0.1
+            and abs(bed.Shape.BoundBox.XLength - target) < 0.1
+            and panel.obj is None,
+            detail="pending=%r Width=%.1f XLength=%.1f (want %.1f) obj=%r"
+            % (pending, bed.Width.Value, bed.Shape.BoundBox.XLength, target,
+               getattr(panel, "obj", None)))
+
+
+def _live_edit_leaves_drawings(doc, bed, chest):
+    """L11 - a live edit rebuilds the part, not the section views.
+
+    The drawings downstream of a part cost seconds per rebuild and only need
+    the finished state, so the live path recomputes the part alone and OK
+    recomputes the document once - the same bargain the wall and opening
+    panels make (verify_walls W38, verify_openings)."""
+    import Arch
+    import Draft
+    from draftobjects import shape2dview as s2dmod
+
+    plane = Arch.makeSectionPlane([bed, chest])
+    view = Draft.make_shape2dview(plane)
+    doc.recompute()
+
+    executed = []
+    original_view_execute = s2dmod.Shape2DView.execute
+
+    def counting_view_execute(self, obj):
+        executed.append(obj.Name)
+        return original_view_execute(self, obj)
+
+    # Both parts sit at the origin and the bed is the wider, so the drawing
+    # is as wide as the bed: what it shows can be read off its bounding box.
+    def drawn_width():
+        return view.Shape.BoundBox.XLength
+
+    partslib_gui.editPart(bed)
+    panel = partslib_gui._editPanel
+    h.process_events(100)
+    drawn_before = drawn_width()
+    target = 1700.0 if abs(bed.Width.Value - 1700.0) > 1.0 else 1650.0
+    s2dmod.Shape2DView.execute = counting_view_execute
+    try:
+        panel.editForm.setField("Width", target)
+        h.process_events(2300)              # past the 2 s debounce
+        live_views = list(executed)
+        drawn_live = drawn_width()
+        rebuilt = abs(bed.Shape.BoundBox.XLength - target) < 0.1
+        panel.accept()
+        h.process_events(100)
+    finally:
+        s2dmod.Shape2DView.execute = original_view_execute
+    drawn_after = drawn_width()
+
+    h.check("L11 a live edit rebuilds the part but not the section view",
+            rebuilt and live_views == []
+            and abs(drawn_live - drawn_before) < 0.1,
+            detail="rebuilt=%r views re-run during the edit: %r drawing "
+                   "%.1f -> %.1f" % (rebuilt, live_views, drawn_before,
+                                     drawn_live))
+    h.check("L11 OK brings the section view up to the edited part",
+            panel.obj is None and abs(drawn_after - target) < 0.1,
+            detail="obj=%r drawing %.1f wide after OK, part %.1f"
+            % (getattr(panel, "obj", None), drawn_after, target))

@@ -192,7 +192,10 @@ L1-L6 are scripted (`verify_edit.py`): opening the edit task panel loads
 the part's current values with the object's derived fields shown derived,
 field edits rebuild the placed part live, Reset returns to the manifest's
 answer, Apply commits the whole session as one undo step, Discard rolls it
-back, and opening a second edit applies the open one and takes over. The edit lives in a task
+back, and opening a second edit applies the open one and takes over. L10-L11
+are scripted too: OK pressed before the 2 s live-rebuild wait runs out still
+commits the typed value, and a live edit rebuilds only the part - the section
+views catch up once, on OK. The edit lives in a task
 panel (FreeCAD's task area), never in the library tab. What remains for a
 human is the mouse routing into that same panel:
 
