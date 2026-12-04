@@ -17,6 +17,7 @@ _FREEZER_SHARE = 0.3
 # door slab. A door cut flush to the cabinet's edges is a cabinet door.
 _GASKET = 12.0
 _DOOR_THICKNESS = 60.0
+_SLAB_RADIUS = 10.0
 # The gap between two doors: the row split, and the seam a door pair meets at.
 _DOOR_SEAM = 6.0
 # Handle hardware: a flat 42mm grab bar standing 35mm off the door face on
@@ -145,6 +146,7 @@ def build(params, assets, ctx):
     edges = _row_edges(height, _KICK_HEIGHT)
     doors = []
     handles = []
+    door_lines = []
     for row in range(len(edges) - 1):
         top, bottom = edges[row], edges[row + 1]
         low = bottom + (_DOOR_SEAM / 2.0 if bottom > _KICK_HEIGHT else 0.0)
@@ -161,13 +163,27 @@ def build(params, assets, ctx):
             # between one part and a body with doors floating in front of it.
             doors.append(sh.place(
                 sh.rounded_box(column_width, _DOOR_THICKNESS + 1.0,
-                               slab_height, radius=10),
+                               slab_height, radius=_SLAB_RADIUS),
                 door_x, _DOOR_PLANE, low))
+            # The bridges sit past the slab's rounded corners: inside them
+            # the rounding has already taken the material they need.
+            door_lines.extend(sh.door_line_boxes(
+                door_x, door_x + column_width,
+                _DOOR_PLANE + _DOOR_THICKNESS, low, high,
+                bridge=_SLAB_RADIUS + sh.DOOR_LINE_BRIDGE))
             # A pair's handles flank the seam they meet at: the left door's
             # on its right edge, the right door's on its left.
             side = -1 if (columns > 1 and column == columns - 1) else 1
             handles.extend(_handle(door_x, column_width, slab_height, low,
                                    side))
+
+    # A floor plan cuts through a fridge, and the slab and the body it is
+    # sunk into fuse to one region there: a slot on the slab's back plane
+    # draws the line where each door meets the body. It is cut from both
+    # pieces, since the slab's back millimetre sits inside the body.
+    if door_lines:
+        body = sh.cut_boxes(body, door_lines)
+        doors = [sh.cut_boxes(door, door_lines) for door in doors]
 
     # Two roles, and so two colours: the insulated body and the door slabs
     # hung on it are one white moulded mass - a fridge's doors are its own
