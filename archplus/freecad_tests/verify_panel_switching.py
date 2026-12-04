@@ -25,11 +25,13 @@ class _Spy:
 
     def __init__(self, cls):
         self.cls, self.made, self.accepted = cls, 0, 0
+        self.last = None
         self._init, self._accept = cls.__init__, cls.accept
         spy = self
 
         def init(panel, *args, **kwargs):
             spy.made += 1
+            spy.last = panel
             spy._init(panel, *args, **kwargs)
 
         def accept(panel, *args, **kwargs):
@@ -210,14 +212,24 @@ def run():
         _double_click(door)
         blocked_door = (doors.made == made_before and stubborn.accepts == 1
                         and FreeCADGui.Control.activeDialog())
-        _transform(box)
-        h.check("S5 a panel that stays open blocks the door panel and "
-                "Transform, and keeps its own state",
-                blocked_door and stubborn.accepts == 2
-                and transform_switch.TRANSFORM_CONTENT not in _content()
-                and FreeCADGui.Control.activeDialog(),
-                detail="made=%d accepts=%d content=%r"
-                % (doors.made - made_before, stubborn.accepts, _content()))
+        if int(FreeCAD.Version()[0]) >= 26:
+            # FreeCAD 26.3 opens Transform by closing whatever panel is up,
+            # never asking it: a panel can no longer hold Transform off.
+            h.check("S5 a panel that stays open blocks the door panel",
+                    blocked_door,
+                    detail="made=%d accepts=%d content=%r"
+                    % (doors.made - made_before, stubborn.accepts,
+                       _content()))
+        else:
+            _transform(box)
+            h.check("S5 a panel that stays open blocks the door panel and "
+                    "Transform, and keeps its own state",
+                    blocked_door and stubborn.accepts == 2
+                    and transform_switch.TRANSFORM_CONTENT not in _content()
+                    and FreeCADGui.Control.activeDialog(),
+                    detail="made=%d accepts=%d content=%r"
+                    % (doors.made - made_before, stubborn.accepts,
+                       _content()))
         _clear()
 
         h.mark("S6")
@@ -281,6 +293,11 @@ def run():
         accepted = wall_panels.accepted
         FreeCADGui.ActiveDocument.setEdit(wall, 0)
         h.process_events(300)
+        # Fallback is applied by accept() alone, never live, so it shows
+        # whether the switch really ran the panel's OK - FreeCAD 26.3 tears
+        # the panel down before anything can read its widgets.
+        fallback = wall_panels.last.fallback
+        fallback.setCurrentIndex(fallback.findData(segment))
         _transform(box)
         h.check("W3 opening Transform over the wall panel accepts it",
                 wall_panels.accepted - accepted == 1
@@ -288,7 +305,11 @@ def run():
                 and _in_edit() is box,
                 detail="accepted=%d content=%r in_edit=%r"
                 % (wall_panels.accepted - accepted, _content(), _in_edit()))
+        h.check("W3 the accepted wall panel applied its Fallback",
+                getattr(segment, "Fallback", False) is True,
+                detail="Fallback=%r" % (getattr(segment, "Fallback", None),))
         _clear()
+        segment.Fallback = False
 
         # W4 - wall panel -> segment double-click accepts the wall panel.
         h.mark("W4")

@@ -14,6 +14,7 @@ import FreeCAD
 import FreeCADGui
 from PySide import QtGui, QtCore
 
+from archplus.common import panels
 from archplus.common import widgets
 
 _DIR = os.path.dirname(__file__)     # archplus/tools/stairs/, for resources/
@@ -104,6 +105,7 @@ class StairsPlusTaskPanel:
             if ang < math.pi)
 
         self.form = QtGui.QWidget()
+        panels.acceptWhenDropped(self)
         self.form.setWindowTitle("Edit Stairs" if self.editing else "Stairs")
         if os.path.exists(ICON):
             self.form.setWindowIcon(QtGui.QIcon(ICON))

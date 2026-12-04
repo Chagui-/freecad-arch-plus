@@ -39,10 +39,10 @@ wall the way a door does.
   to the library" below); a part with no governing collection, or one that
   declares no `label`, shows no family line at all.
 - **Preview** — selecting a card shows a rendered preview, its parameters
-  and its description in the sidebar. On FreeCAD 1.1 this is always a
-  static rendered image, not a live/rotatable 3D view — pivy's bundled
-  Quarter widget cannot be constructed on this build's Qt6-based `pivy.qt`
-  shim, so the panel falls back to a still render automatically (see
+  and its description in the sidebar. This is always a static rendered
+  image, not a live/rotatable 3D view — pivy's bundled Quarter widget cannot
+  be constructed on FreeCAD 1.1's Qt6-based `pivy.qt` shim, and crashes
+  inside the panel on FreeCAD 26.3, so the live view is off (see
   [PARTS-LIBRARY-VERIFICATION.md](PARTS-LIBRARY-VERIFICATION.md) for the full
   cause). An unedited selection serves the part's committed `thumbnail.jpg`
   directly rather than rebuilding it, so most parts show a preview
