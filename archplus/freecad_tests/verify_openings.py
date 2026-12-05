@@ -111,6 +111,10 @@ def _drive_pick(pos):
         def getEvent(self):
             return self._ev
 
+        def setHandled(self):
+            # FreeCAD 26.3's Snapper marks the click handled.
+            pass
+
     if FreeCADGui.Snapper.callbackMove is None:
         raise RuntimeError("the pick session was never armed")
     FreeCADGui.Snapper.callbackMove(_Cb(pos))

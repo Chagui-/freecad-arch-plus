@@ -34,6 +34,7 @@ from PySide import QtGui, QtCore
 
 _DIR = os.path.dirname(__file__)     # archplus/tools/partslib/ itself
 
+from archplus.common import panels
 from archplus.common import widgets as archplus_widgets
 from archplus.common.recompute import recompute_only
 
@@ -193,11 +194,19 @@ _STYLESHEET_TEMPLATE = """
 # from opening, so live preview support is now auto-detected rather than
 # hardcoded.
 #
+# FreeCAD 26.3 ships a pivy whose Quarter imports fine, and that is worse:
+# the QuarterWidget hosted in this MDI panel raises "Access violation" in
+# GUIApplication::notify over and over, and pops an error dialog that blocks
+# the session until someone clicks it. A failed import can be caught; a
+# native crash inside Qt's event dispatch cannot. So the live widget is now
+# opt-in and off: the static image is what every version uses (on 1.1 it
+# already was, since the import always failed there).
+#
 # PREVIEW_LIVE_ALLOWED is an override, not a statement of fact: True lets the
 # panel attempt the live widget (falling back automatically if that attempt
-# fails); set it False to force the static fallback even on a machine where
-# the live widget would work.
-PREVIEW_LIVE_ALLOWED = True
+# raises); leave it False unless the live widget has been proven stable on
+# the FreeCAD build in use.
+PREVIEW_LIVE_ALLOWED = False
 
 # The detected outcome for this session: None before the first attempt, then
 # True or False once a live widget has actually been tried. Read this (not
@@ -955,10 +964,9 @@ class PartsLibraryPanel(QtGui.QWidget):
 
         thumbPath = partslib_thumbs.thumbnail_path(entry["dir"])
         # A live pivy preview must never be replaced by a flat picture, so
-        # the committed thumbnail is only "usable" on the static path. On
-        # FreeCAD 1.1 that is every session (Qt6 moved QOpenGLWidget out from
-        # under pivy's QuarterWidget), but the guard keeps a future pivy fix
-        # from silently downgrading the pane.
+        # the committed thumbnail is only "usable" on the static path. With
+        # PREVIEW_LIVE_ALLOWED off that is every session, but the guard keeps
+        # a re-enabled live preview from being silently downgraded.
         thumbnailUsable = bool(
             not _PREVIEW_LIVE and os.path.exists(thumbPath))
         plan = partslib_thumbs.preview_plan(
@@ -1431,6 +1439,7 @@ class PartEditTaskPanel:
         self.specs = specs
 
         self.form = QtGui.QWidget()
+        panels.acceptWhenDropped(self)
         self.form.setWindowTitle("Edit %s" % (obj.Label,))
         layout = QtGui.QVBoxLayout(self.form)
         layout.setContentsMargins(8, 8, 8, 8)

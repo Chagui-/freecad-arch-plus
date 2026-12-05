@@ -36,6 +36,8 @@ from archplus.freecad_tests import verify_sections
 from archplus.freecad_tests import verify_panel_switching
 from archplus.freecad_tests import verify_part_fuse
 from archplus.freecad_tests import verify_door_lines
+from archplus.freecad_tests import verify_stairs
+from archplus.freecad_tests import verify_walk
 
 # FreeCAD can process the command-line script more than once per session.
 # The first pass creates this marker; later passes skip the work (and exit),
@@ -82,6 +84,9 @@ def main():
     _run_one("verify_panel_switching", verify_panel_switching.run)
     _run_one("verify_part_fuse", verify_part_fuse.run)
     _run_one("verify_door_lines", verify_door_lines.run)
+    _run_one("verify_stairs", verify_stairs.run)
+    # Last: it closes its document on the way out.
+    _run_one("verify_walk", verify_walk.run)
     h.report_exceptions()
 
     failed = h.failures()
