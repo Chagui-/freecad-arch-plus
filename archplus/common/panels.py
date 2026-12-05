@@ -8,12 +8,18 @@
 # open. A panel whose accept leaves it open (it rejected a value) keeps the
 # user where they were: nothing is stacked on it and nothing is thrown away.
 
+import weakref
+
 
 def acceptActivePanel():
     """Accept the open task dialog. True when none is open afterwards.
 
     FreeCAD 1.1's activeTaskDialog().accept() runs a Python panel's own
-    accept() and works on C++ dialogs (Transform, the sketcher) too."""
+    accept() and works on C++ dialogs (Transform, the sketcher) too - but
+    only for a dialog with an OK button. A panel without standard buttons
+    (the walkthrough's) is left open untouched, so an ArchPlus one gets its
+    accept() called directly. A panel with buttons that stays open has
+    already refused, and is not asked twice."""
     import FreeCAD
     import FreeCADGui
 
@@ -22,12 +28,62 @@ def acceptActivePanel():
     if not control.activeDialog():
         return True
     try:
-        control.activeTaskDialog().accept()
+        dialog = control.activeTaskDialog()
+        buttons = _standardButtons(dialog)
+        dialog.accept()
+        if not buttons and control.activeDialog():
+            panel = _openPanel(control.activeTaskDialog())
+            if panel is not None:
+                panel.accept()
     except Exception as exc:
         FreeCAD.Console.PrintError(
             "ArchPlus: could not accept the open task panel: %s\n" % exc)
         return False
     return not control.activeDialog()
+
+
+# Every ArchPlus panel that called acceptWhenDropped, so acceptActivePanel
+# can find the one behind a task dialog. Weak: a closed panel drops out.
+_PANELS = weakref.WeakSet()
+
+
+def _standardButtons(dialog):
+    """The dialog's standard buttons; a dialog that cannot say is taken to
+    have some, which keeps the plain accept() path."""
+    try:
+        return dialog.getStandardButtons()
+    except Exception:
+        return True
+
+
+def _cppPointer(widget):
+    try:
+        import shiboken6 as shiboken
+    except ImportError:
+        import shiboken2 as shiboken
+    return shiboken.getCppPointer(widget)[0]
+
+
+def _openPanel(dialog):
+    """The registered ArchPlus panel whose form `dialog` shows, or None."""
+    if dialog is None:
+        return None
+    try:
+        shown = {_cppPointer(w) for w in dialog.getDialogContent()}
+    except Exception:
+        return None
+    for panel in list(_PANELS):
+        # FreeCAD wraps a plain form in a TaskBox, so the dialog shows the
+        # form or one of its ancestors.
+        try:
+            widget = panel.form
+            while widget is not None:
+                if _cppPointer(widget) in shown:
+                    return panel
+                widget = widget.parentWidget()
+        except Exception:
+            continue  # its form is already gone
+    return None
 
 
 def acceptWhenDropped(panel, isOpen=None):
@@ -120,6 +176,7 @@ def acceptWhenDropped(panel, isOpen=None):
                 "its live edits\n" % (type(panel).__name__, exc))
             _commitLiveEdits(panel)
 
+    _PANELS.add(panel)
     panel.form.destroyed.connect(dropped)
     # Kept on the panel too, so the slot lives exactly as long as it does.
     panel._acceptWhenDropped = dropped
