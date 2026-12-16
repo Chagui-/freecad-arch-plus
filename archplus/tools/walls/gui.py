@@ -82,6 +82,7 @@ class WallPlusTaskPanel:
 
         title = "Edit Wall" if self.editing else "Wall"
         self.form = QtGui.QWidget()
+        panels.acceptWhenDropped(self)
         self.form.setWindowTitle(title)
         if os.path.exists(ICON):
             self.form.setWindowIcon(QtGui.QIcon(ICON))
@@ -579,6 +580,7 @@ class WallSegmentTaskPanel:
         self._building = True
 
         self.form = QtGui.QWidget()
+        panels.acceptWhenDropped(self)
         self.form.setWindowTitle("Edit Segment")
         if os.path.exists(ICON):
             self.form.setWindowIcon(QtGui.QIcon(ICON))

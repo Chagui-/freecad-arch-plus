@@ -13,6 +13,10 @@
 # accepting it, so it only runs once the old panel has accepted and closed. A
 # panel that will not close is left as it is, edit and all, rather than have
 # its work thrown away.
+#
+# FreeCAD 26.3 no longer refuses: it closes the open panel itself and shows
+# Transform, so this never sees a stuck state there. Its panels finish
+# through panels.acceptWhenDropped instead.
 
 from archplus.common import panels
 

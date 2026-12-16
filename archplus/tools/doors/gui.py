@@ -33,6 +33,7 @@ _ICON_DIR = os.path.join(_DIR, "resources", "icons")
 # are persisted on the object as a hidden JSON string so they can be restored
 # when the object is edited.
 from archplus.common.spec import SPEC_PROP, storeSpec, readSpec  # noqa: F401
+from archplus.common import panels
 from archplus.common import widgets
 from archplus.common.recompute import recompute_only
 
@@ -620,6 +621,7 @@ class DoorsPlusTaskPanel:
         elif self.placed:
             title = "Configure Door"
         self.form = QtGui.QWidget()
+        panels.acceptWhenDropped(self)
         self.form.setWindowTitle(title)
         if os.path.exists(ICON):
             self.form.setWindowIcon(QtGui.QIcon(ICON))

@@ -38,6 +38,7 @@ import FreeCAD
 import FreeCADGui
 from PySide import QtGui, QtCore
 
+from archplus.common import panels
 from . import kinematics as kin
 from . import state as walk_state
 
@@ -303,6 +304,7 @@ class WalkTaskPanel:
     def __init__(self, session):
         self._session = session
         self.form = QtGui.QWidget()
+        panels.acceptWhenDropped(self, isOpen=lambda: _MODE is not None)
         self.form.setWindowTitle("Walk Through")
         outer = QtGui.QVBoxLayout(self.form)
 

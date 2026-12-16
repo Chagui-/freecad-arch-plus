@@ -39,16 +39,18 @@ looks "blockier" than intended is this fallback firing, not a bug to fix
 blind), the wall-hosted placement path against a real Arch wall, and the
 preview/thumbnail rendering itself.
 
-## The live preview is a static image on FreeCAD 1.1 — expected
+## The live preview is a static image — expected
 
 `pivy`'s bundled Quarter does `from pivy.qt.QtWidgets import QOpenGLWidget`.
 Under FreeCAD 1.1's Qt6-based `pivy.qt` shim, `QOpenGLWidget` moved into
 `QtOpenGLWidgets` — pivy's copy of Quarter is Qt5-era and was never updated
-for that move, so `from pivy import quarter` raises `ImportError` on this
-build. The panel auto-detects this at construction and falls back to a
-static rendered-image preview, printing one console warning per session.
-Wherever a check below mentions "the preview", read it as "the panel shows
-a still render of the part" — that is the bar on this build.
+for that move, so `from pivy import quarter` raises `ImportError` on that
+build. FreeCAD 26.3's pivy imports, but a `QuarterWidget` hosted in the
+panel raises "Access violation" in Qt's event dispatch and pops an error
+dialog. So the live preview is off (`PREVIEW_LIVE_ALLOWED = False` in
+`archplus/tools/partslib/gui.py`) and every version shows a static
+rendered-image preview. Wherever a check below mentions "the preview",
+read it as "the panel shows a still render of the part" — that is the bar.
 
 Work through the checklist top to bottom in a single FreeCAD session. Each
 step has a checkbox — tick it only after you have actually observed the

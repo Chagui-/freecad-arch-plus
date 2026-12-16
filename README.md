@@ -26,8 +26,8 @@ Clone (or copy) this repository into your FreeCAD user `Mod` folder:
 
 - **Linux:** `~/.local/share/FreeCAD/Mod/ArchPlus` (or, for FreeCAD 1.1,
   `~/.config/FreeCAD/...`)
-- **Windows (FreeCAD 1.1):**
-  `%APPDATA%\FreeCAD\v1-1\Mod\ArchPlus`
+- **Windows:** `%APPDATA%\FreeCAD\v1-1\Mod\ArchPlus` for FreeCAD 1.1,
+  `%APPDATA%\FreeCAD\v26-3\Mod\ArchPlus` for FreeCAD 26.3
 
 The exact path is `FreeCAD.getUserAppDataDir()` + `Mod` (run it in FreeCAD's
 Python console). Restart FreeCAD, switch to the **BIM** workbench, and use the
@@ -68,7 +68,7 @@ BIM workbench → **ArchPlus** toolbar:
 
 ## Requirements
 
-- FreeCAD 1.1 (the BIM/Arch modules must be available).
+- FreeCAD 1.1 or 26.3 (the BIM/Arch modules must be available).
 
 ## License
 

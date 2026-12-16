@@ -188,7 +188,14 @@ class _SectionView:
         excluded = set(getattr(obj, "ExclusionNames", None) or [])
         objs = [o for o in (getattr(plane, "Objects", None) or [])
                 if o.Name not in excluded]
-        objs = groups.get_group_contents(objs, walls=True)
+        # FreeCAD 26.3's Draft hands the names to get_group_contents, which
+        # also drops them from inside groups; 1.1's takes no such argument
+        # and only filters the plane's own list, as above.
+        try:
+            objs = groups.get_group_contents(
+                objs, walls=True, exclude_names=excluded or None)
+        except TypeError:
+            objs = groups.get_group_contents(objs, walls=True)
         if getattr(obj, "VisibleOnly", False):
             objs = gui_utils.remove_hidden(objs)
         return objs
@@ -317,6 +324,10 @@ class _SectionView:
         # Draft's getProjected: the visible edge groups of the projection.
         groups = TechDraw.projectEx(compound, direction)
         edges = [e for g in groups[0:5] if not g.isNull() for e in g.Edges]
+        # FreeCAD 26.3's Draft also drops overlapping edges here; 1.1 has no
+        # scrubEdges and does not. Mirror whichever Draft is running.
+        if edges and hasattr(TechDraw, "scrubEdges"):
+            edges = TechDraw.scrubEdges(edges)
         return Part.makeCompound(edges)
 
 

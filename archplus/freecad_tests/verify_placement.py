@@ -321,6 +321,8 @@ def _panel_placement_check():
 
         class _Cb:
             def getEvent(self): return _Event()
+            # FreeCAD 26.3's Snapper marks the click handled.
+            def setHandled(self): pass
 
         if FreeCADGui.Snapper.callbackMove is not None:
             FreeCADGui.Snapper.callbackMove(_Cb())
